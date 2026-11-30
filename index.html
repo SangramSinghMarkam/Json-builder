@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word & Image Association Table</title>
+    <title>Word &amp; Image Association Table</title>
     <style>
         :root {
             --primary-color: #4a6fa5;
@@ -14,6 +14,8 @@
             --border-color: #e0e0e0;
             --danger-color: #d9534f;
             --accent-color: #eef4fb;
+            --success-color: #2e7d32;
+            --offline-color: #b26a00;
         }
 
         * {
@@ -41,6 +43,31 @@
             margin-bottom: 8px;
         }
 
+        .status-row {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #e6f4ea;
+            color: var(--success-color);
+            border: 1px solid #c6e6ce;
+        }
+
+        .status-badge.offline {
+            background: #fff4e5;
+            color: var(--offline-color);
+            border-color: #f5d09c;
+        }
+
         .action-bar {
             display: flex;
             justify-content: space-between;
@@ -58,6 +85,7 @@
             display: flex;
             gap: 10px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .card {
@@ -216,26 +244,109 @@
             font-style: italic;
         }
 
-        /* Hidden file input for loading JSON */
+        /* Install Popup Modal */
+        .install-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .install-modal-backdrop.open {
+            display: flex;
+        }
+
+        .install-modal {
+            background: #ffffff;
+            color: #1e293b;
+            max-width: 440px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .install-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .install-modal-header img {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .install-modal h3 {
+            font-size: 1.15rem;
+            color: var(--primary-color);
+        }
+
+        .install-modal p {
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #475569;
+            margin-bottom: 16px;
+        }
+
+        .install-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         #fileInput {
             display: none;
         }
     </style>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#4a6fa5">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="WordLink">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#4a6fa5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="WordLink">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="icon" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 </head>
 <body>
 
     <header>
-        <h1>Word & Image Association Manager</h1>
+        <h1>Word &amp; Image Association Manager</h1>
         <p>Build, extend, and preserve word-to-word and word-to-image relationships</p>
+        <div class="status-row">
+            <span id="networkBadge" class="status-badge">● Online</span>
+            <button id="installBtn" class="btn btn-primary btn-sm" style="display:none;" onclick="openInstallPopup()">⬇️ Install App</button>
+        </div>
     </header>
+
+    <!-- Install Pop-up Modal -->
+    <div id="installModal" class="install-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+        <div class="install-modal">
+            <div class="install-modal-header">
+                <img src="./icons/icon-192.png" alt="WordLink App Icon">
+                <div>
+                    <h3 id="installModalTitle">Install WordLink</h3>
+                    <small style="color:#64748b;">Offline-ready Progressive Web App</small>
+                </div>
+            </div>
+            <p id="installModalDesc">
+                Install Word &amp; Image Association Manager to your device for quick launch and full offline access to your saved word and image table.
+            </p>
+            <div class="install-modal-actions">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="dismissInstallPopup()">Later</button>
+                <button type="button" id="confirmInstallBtn" class="btn btn-primary btn-sm" onclick="confirmInstallPWA()">Install Now</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Top Action Bar -->
     <div class="action-bar">
@@ -270,7 +381,7 @@
                     <select id="imageType" onchange="toggleImageInput()">
                         <option value="none">None / Emoji</option>
                         <option value="url">Image URL</option>
-                        <option value="file">Upload Local File</option>
+                        <option value="file">Upload Local File (Recommended Offline)</option>
                     </select>
                 </div>
 
@@ -305,14 +416,13 @@
                     <th style="width: 100px; text-align: center;">Actions</th>
                 </tr>
             </thead>
-            <tbody id="tableBody">
-                <!-- Dynamic Content Loaded Here -->
-            </tbody>
+            <tbody id="tableBody"></tbody>
         </table>
     </div>
 
     <script>
-        // Store table data in memory
+        const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='6' fill='%23eef4fb'/%3E%3Ctext x='30' y='35' font-size='11' font-family='sans-serif' text-anchor='middle' fill='%234a6fa5'%3ENo Img%3C/text%3E%3C/svg%3E";
+
         let associations = [
             {
                 id: '1',
@@ -325,13 +435,12 @@
                 id: '2',
                 primaryWord: 'Apple',
                 associatedWords: ['Fruit', 'Red', 'Orchard', 'Juice'],
-                image: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=100&auto=format&fit=crop',
+                image: '',
                 emoji: '🍎'
             }
         ];
 
-        // Initialize from LocalStorage if available
-        window.onload = () => {
+        window.addEventListener('DOMContentLoaded', () => {
             const savedData = localStorage.getItem('wordAssociationsData');
             if (savedData) {
                 try {
@@ -340,15 +449,85 @@
                     console.error("Could not parse saved local storage", e);
                 }
             }
+            updateNetworkStatus();
+            setupInstallPopup();
             renderTable();
-        };
+        });
 
-        // Save state to LocalStorage
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+
+        function updateNetworkStatus() {
+            const badge = document.getElementById('networkBadge');
+            if (navigator.onLine) {
+                badge.textContent = '● Online';
+                badge.classList.remove('offline');
+            } else {
+                badge.textContent = '● Offline Mode';
+                badge.classList.add('offline');
+            }
+        }
+
+        let deferredPrompt = null;
+        let isIosDevice = false;
+
+        function setupInstallPopup() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+            if (isStandalone) return;
+
+            if (isIosDevice) {
+                document.getElementById('installBtn').style.display = 'inline-flex';
+                document.getElementById('installModalDesc').innerHTML =
+                    'Tap <strong>Share</strong> in Safari, then choose <strong>Add to Home Screen</strong> to install WordLink for offline use.';
+                document.getElementById('confirmInstallBtn').style.display = 'none';
+                setTimeout(() => openInstallPopup(), 900);
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBtn').style.display = 'inline-flex';
+                document.getElementById('confirmInstallBtn').style.display = 'inline-flex';
+                setTimeout(() => openInstallPopup(), 900);
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPrompt = null;
+                document.getElementById('installBtn').style.display = 'none';
+                closeInstallPopup();
+            });
+        }
+
+        function openInstallPopup() {
+            document.getElementById('installModal').classList.add('open');
+        }
+
+        function closeInstallPopup() {
+            document.getElementById('installModal').classList.remove('open');
+        }
+
+        function dismissInstallPopup() {
+            closeInstallPopup();
+        }
+
+        async function confirmInstallPWA() {
+            if (!deferredPrompt) {
+                closeInstallPopup();
+                return;
+            }
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            document.getElementById('installBtn').style.display = 'none';
+            closeInstallPopup();
+        }
+
         function persistData() {
             localStorage.setItem('wordAssociationsData', JSON.stringify(associations));
         }
 
-        // Toggle form inputs based on image selection
         function toggleImageInput() {
             const type = document.getElementById('imageType').value;
             document.getElementById('imageUrlGroup').style.display = type === 'url' ? 'flex' : 'none';
@@ -356,15 +535,14 @@
             document.getElementById('emojiGroup').style.display = type === 'none' ? 'flex' : 'none';
         }
 
-        // Handle Entry Submission
         async function handleAddEntry(event) {
             event.preventDefault();
-            
+
             const primaryWord = document.getElementById('primaryWord').value.trim();
             const associatedInput = document.getElementById('associatedWords').value;
             const imageType = document.getElementById('imageType').value;
             const emoji = document.getElementById('emojiInput').value.trim();
-            
+
             let image = '';
 
             if (imageType === 'url') {
@@ -393,12 +571,10 @@
             persistData();
             renderTable();
 
-            // Reset Form
             document.getElementById('entryForm').reset();
             toggleImageInput();
         }
 
-        // Helper to convert uploaded image file to Base64
         function convertBase64(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -408,24 +584,19 @@
             });
         }
 
-        // Add word directly to a specific entry's table row
         function addWordToEntry(id) {
             const inputEl = document.getElementById(`inline-input-${id}`);
             const newWord = inputEl.value.trim();
-
             if (!newWord) return;
 
             const entry = associations.find(item => item.id === id);
-            if (entry) {
-                if (!entry.associatedWords.includes(newWord)) {
-                    entry.associatedWords.push(newWord);
-                    persistData();
-                    renderTable();
-                }
+            if (entry && !entry.associatedWords.includes(newWord)) {
+                entry.associatedWords.push(newWord);
+                persistData();
+                renderTable();
             }
         }
 
-        // Remove a single associated word tag
         function removeWordFromEntry(id, wordToRemove) {
             const entry = associations.find(item => item.id === id);
             if (entry) {
@@ -435,7 +606,6 @@
             }
         }
 
-        // Delete an entry
         function deleteEntry(id) {
             if (confirm('Are you sure you want to delete this row?')) {
                 associations = associations.filter(item => item.id !== id);
@@ -444,7 +614,6 @@
             }
         }
 
-        // Render data table with filters
         function renderTable() {
             const tbody = document.getElementById('tableBody');
             const searchQuery = document.getElementById('searchInput').value.toLowerCase();
@@ -464,18 +633,16 @@
             filteredData.forEach(item => {
                 const tr = document.createElement('tr');
 
-                // Visual Representation Cell
                 let visualHtml = '<span style="font-size: 1.8rem;">📄</span>';
                 if (item.image) {
-                    visualHtml = `<img src="${item.image}" class="img-preview" alt="${item.primaryWord}" onerror="this.onerror=null; this.src='https://via.placeholder.com/60?text=Error';">`;
+                    visualHtml = `<img src="${escapeHtml(item.image)}" class="img-preview" alt="${escapeHtml(item.primaryWord)}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';">`;
                 } else if (item.emoji) {
-                    visualHtml = `<span style="font-size: 2rem;">${item.emoji}</span>`;
+                    visualHtml = `<span style="font-size: 2rem;">${escapeHtml(item.emoji)}</span>`;
                 }
 
-                // Tags for Associated Words
                 const tagsHtml = item.associatedWords.map(word => `
                     <span class="tag">
-                        ${word}
+                        ${escapeHtml(word)}
                         <span class="remove-tag" onclick="removeWordFromEntry('${item.id}', '${escapeQuotes(word)}')">&times;</span>
                     </span>
                 `).join('');
@@ -501,7 +668,6 @@
             });
         }
 
-        // Save table to JSON file
         function exportJSON() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(associations, null, 2));
             const downloadAnchor = document.createElement('a');
@@ -512,7 +678,6 @@
             downloadAnchor.remove();
         }
 
-        // Load table from JSON file
         function importJSON(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -534,10 +699,9 @@
                 }
             };
             reader.readAsText(file);
-            event.target.value = ''; // Reset input
+            event.target.value = '';
         }
 
-        // Clear All Data
         function clearAllData() {
             if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
                 associations = [];
@@ -546,15 +710,26 @@
             }
         }
 
-        // Helper utilities to sanitize html/quotes
         function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
         }
 
         function escapeQuotes(str) {
-            return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return String(str).replace(/'/g, "\'").replace(/"/g, '&quot;');
         }
     </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Service worker registration failed:', err);
+                });
+            });
+        }
+    </script>
 </body>
 </html>
